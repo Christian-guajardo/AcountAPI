@@ -23,7 +23,7 @@ import javax.validation.Valid;
 /**
  * Error
  */
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaJerseyServerCodegen", date = "2025-12-15T15:36:45.988621500+01:00[GMT+01:00]")public class Error  implements Serializable  {
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaJerseyServerCodegen", date = "2025-12-15T14:53:13.150667209Z[Etc/UTC]")public class Error  implements Serializable  {
   @JsonProperty("code")
   private Integer code = null;
 

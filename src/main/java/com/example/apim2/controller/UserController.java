@@ -1,13 +1,15 @@
 package com.example.apim2.controller;
 
-
 import com.example.apim2.business.UserBusiness;
-
+import com.example.apim2.entity.UserEntity;
 import dto.acountapi.User;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.springframework.stereotype.Controller;
+
+import static com.example.apim2.mapper.UserMapper.toDto;
+import static com.example.apim2.mapper.UserMapper.toEntity;
 
 @Controller
 @Path("/account")
@@ -25,8 +27,8 @@ public class UserController {
     @Produces(MediaType.APPLICATION_JSON)
     public Response register(User user) {
         try {
-            User createdUser = this.userBusiness.registerUser(user);
-            return Response.status(Response.Status.CREATED).entity(createdUser).build();
+            this.userBusiness.registerUser(toEntity(user));
+            return Response.status(Response.Status.CREATED).entity(user).build();
         } catch (IllegalArgumentException e) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity("{\"error\": \"" + e.getMessage() + "\"}")
@@ -44,8 +46,8 @@ public class UserController {
     @Produces(MediaType.APPLICATION_JSON)
     public Response login(User user) {
         try {
-            User loggedUser = this.userBusiness.login(user);
-            return Response.ok(loggedUser).build();
+            UserEntity loggedUserEntity = this.userBusiness.login(toEntity(user));
+            return Response.ok(toDto(loggedUserEntity)).build();
         } catch (IllegalArgumentException e) {
             return Response.status(Response.Status.UNAUTHORIZED)
                     .entity("{\"error\": \"" + e.getMessage() + "\"}")
@@ -62,8 +64,8 @@ public class UserController {
     @Produces(MediaType.APPLICATION_JSON)
     public Response getUserById(@PathParam("userId") String userId) {
         try {
-            User user = this.userBusiness.getUserById(userId);
-            return Response.ok(user).build();
+            UserEntity userEntity = this.userBusiness.getUserById(userId);
+            return Response.ok(toDto(userEntity)).build();
         } catch (Exception e) {
             return Response.status(Response.Status.NOT_FOUND)
                     .entity("{\"error\": \"User not found\"}")
@@ -77,8 +79,8 @@ public class UserController {
     @Produces(MediaType.APPLICATION_JSON)
     public Response updateUser(@PathParam("userId") String userId, User user) {
         try {
-            User updatedUser = this.userBusiness.updateUser(userId, user);
-            return Response.ok(updatedUser).build();
+            UserEntity updatedUserEntity = this.userBusiness.updateUser(userId, toEntity(user));
+            return Response.ok(toDto(updatedUserEntity)).build();
         } catch (Exception e) {
             return Response.status(Response.Status.NOT_FOUND)
                     .entity("{\"error\": \"User not found\"}")

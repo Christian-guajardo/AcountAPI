@@ -1,11 +1,14 @@
 package com.example.apim2.business;
 
+import com.example.apim2.entity.UserEntity;
 import com.example.apim2.repository.UserRepository;
-
 import dto.acountapi.User;
 import jakarta.inject.Inject;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Service;
 
+import static com.example.apim2.mapper.UserMapper.toDto;
+import static com.example.apim2.mapper.UserMapper.toEntity;
 
 @Service
 public class UserBusiness {
@@ -13,81 +16,54 @@ public class UserBusiness {
     @Inject
     private UserRepository userRepository;
 
-    public User registerUser(User user) {
-        // Vérifier si l'utilisateur existe déjà
+    public void registerUser(UserEntity userEntity) {
         try {
-            User existingUser = userRepository.getUserByUsername(user.getUsername());
+            User existingUser = userRepository.getUserByUsername(userEntity.getUsername());
             if (existingUser != null) {
                 throw new IllegalArgumentException("Username already exists");
             }
-        } catch (org.springframework.dao.EmptyResultDataAccessException e) {
-            // OK, l'utilisateur n'existe pas
+        } catch (EmptyResultDataAccessException e) {
         }
-
-        // TODO: En production, hasher le password avec BCrypt
-        // String hashedPassword = BCrypt.hashpw(user.getPassword(), BCrypt.gensalt());
-        // user.setPassword(hashedPassword);
-
-        User createdUser = userRepository.addUser(user);
-        // NE PAS retourner le password !
-        createdUser.setPassword(null);
-        return createdUser;
+        userRepository.addUser(toDto(userEntity));
     }
 
-    public User login(User user) {
+    public UserEntity login(UserEntity userEntity) {
         try {
-            // Récupérer l'utilisateur
-            User dbUser = userRepository.getUserByUsername(user.getUsername());
+            User dbUser = userRepository.getUserByUsername(userEntity.getUsername());
+            String storedPassword = userRepository.getPasswordByUsername(userEntity.getUsername());
 
-            // Récupérer le password
-            String storedPassword = userRepository.getPasswordByUsername(user.getUsername());
-
-            // TODO: En production, vérifier avec BCrypt
-            // if (!BCrypt.checkpw(user.getPassword(), storedPassword)) {
-            //   throw new IllegalArgumentException("Invalid credentials");
-            // }
-
-            if (!storedPassword.equals(user.getPassword())) {
+            if (!storedPassword.equals(userEntity.getPassword())) {
                 throw new IllegalArgumentException("Invalid credentials");
             }
 
-            // NE PAS retourner le password !
-            dbUser.setPassword(null);
-            return dbUser;
+            return toEntity(dbUser);
         } catch (Exception e) {
             throw new IllegalArgumentException("Invalid credentials");
         }
     }
 
-    public User getUserById(String id) {
-        User user = userRepository.getUserById(id);
-        // NE PAS retourner le password !
-        user.setPassword(null);
-        return user;
+    public UserEntity getUserById(String id) {
+        User userDto = userRepository.getUserById(id);
+        return toEntity(userDto);
     }
 
-    public User updateUser(String id, User userUpdate) {
-        User user = userRepository.getUserById(id);
+    public UserEntity updateUser(String id, UserEntity userUpdateEntity) {
+        User currentDto = userRepository.getUserById(id);
 
-        // Mettre à jour les champs
-        if (userUpdate.getEmail() != null) {
-            user.setEmail(userUpdate.getEmail());
+        if (userUpdateEntity.getEmail() != null) {
+            currentDto.setEmail(userUpdateEntity.getEmail());
         }
-        if (userUpdate.getFirstName() != null) {
-            user.setFirstName(userUpdate.getFirstName());
+        if (userUpdateEntity.getFirstName() != null) {
+            currentDto.setFirstName(userUpdateEntity.getFirstName());
         }
-        if (userUpdate.getLastName() != null) {
-            user.setLastName(userUpdate.getLastName());
+        if (userUpdateEntity.getLastName() != null) {
+            currentDto.setLastName(userUpdateEntity.getLastName());
         }
 
-        User updatedUser = userRepository.updateUser(user);
-        // NE PAS retourner le password !
-        updatedUser.setPassword(null);
-        return updatedUser;
+        return toEntity(userRepository.updateUser(currentDto));
     }
 
     public void deleteUser(String id) {
-        // Vérifier que l'utilisateur existe
         userRepository.getUserById(id);
         userRepository.deleteUser(id);
     }

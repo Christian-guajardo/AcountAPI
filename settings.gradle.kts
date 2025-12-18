@@ -1,1 +1,1 @@
-rootProject.name = "APIM2"
+rootProject.name = "AcountApp"
