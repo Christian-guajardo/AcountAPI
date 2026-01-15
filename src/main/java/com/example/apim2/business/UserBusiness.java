@@ -2,6 +2,7 @@ package com.example.apim2.business;
 
 import com.example.apim2.entity.UserEntity;
 import com.example.apim2.repository.UserRepository;
+import com.example.apim2.utils.JwtUtils;
 import dto.acountapi.User;
 import jakarta.inject.Inject;
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -18,27 +19,39 @@ public class UserBusiness {
 
     public void registerUser(UserEntity userEntity) {
         try {
-            User existingUser = userRepository.getUserByUsername(userEntity.getUsername());
+
+            User existingUser = userRepository.getUserByEmail(userEntity.getEmail());
             if (existingUser != null) {
-                throw new IllegalArgumentException("Username already exists");
+                throw new IllegalArgumentException("Email already exists");
             }
         } catch (EmptyResultDataAccessException e) {
+
         }
         userRepository.addUser(toDto(userEntity));
     }
 
-    public UserEntity login(UserEntity userEntity) {
+    public String login(UserEntity userEntity) {
         try {
-            User dbUser = userRepository.getUserByUsername(userEntity.getUsername());
-            String storedPassword = userRepository.getPasswordByUsername(userEntity.getUsername());
 
-            if (!storedPassword.equals(userEntity.getPassword())) {
+            User dbUser = userRepository.getUserByEmail(userEntity.getEmail());
+
+            if (!dbUser.getPassword().equals(userEntity.getPassword())) {
                 throw new IllegalArgumentException("Invalid credentials");
             }
 
-            return toEntity(dbUser);
+            return new JwtUtils().generateToken(dbUser.getEmail());
+
         } catch (Exception e) {
             throw new IllegalArgumentException("Invalid credentials");
+        }
+    }
+
+    public boolean isTokenValid(String token) {
+        try {
+            new JwtUtils().validateToken(token);
+            return true;
+        } catch (Exception e) {
+            return false;
         }
     }
 

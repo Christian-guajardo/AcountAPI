@@ -2,6 +2,8 @@ package com.example.apim2.controller;
 
 import com.example.apim2.business.UserBusiness;
 import com.example.apim2.entity.UserEntity;
+import dto.acountapi.LoginRequest;
+import dto.acountapi.Token;
 import dto.acountapi.User;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -44,18 +46,34 @@ public class UserController {
     @Path("/login")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response login(User user) {
-        try {
-            UserEntity loggedUserEntity = this.userBusiness.login(toEntity(user));
-            return Response.ok(toDto(loggedUserEntity)).build();
-        } catch (IllegalArgumentException e) {
-            return Response.status(Response.Status.UNAUTHORIZED)
-                    .entity("{\"error\": \"" + e.getMessage() + "\"}")
-                    .build();
-        } catch (Exception e) {
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-                    .entity("{\"error\": \"Internal server error\"}")
-                    .build();
+    public Response login(LoginRequest request) {
+
+
+            UserEntity entity = new UserEntity();
+            entity.setEmail(request.getEmail());
+            entity.setPassword(request.getPassword());
+
+            String tokenString = this.userBusiness.login(entity);
+
+            Token tokenResponse = new Token();
+            tokenResponse.setToken(tokenString);
+
+            return Response.ok(tokenResponse).build();
+
+    }
+
+    @POST
+    @Path("/validate")
+    @Consumes(MediaType.TEXT_PLAIN)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response validateToken(String token) {
+        boolean isValid = this.userBusiness.isTokenValid(token);
+
+        if (isValid) {
+
+            return Response.ok("{\"valid\": true}").build();
+        } else {
+            return Response.status(Response.Status.UNAUTHORIZED).build();
         }
     }
 

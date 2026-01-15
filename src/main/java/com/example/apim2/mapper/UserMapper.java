@@ -13,7 +13,6 @@ public class UserMapper {
         }
         var dto = new User();
         dto.setId(entity.getId());
-        dto.setUsername(entity.getUsername());
         dto.setEmail(entity.getEmail());
         dto.setPassword(entity.getPassword());
         dto.setFirstName(entity.getFirstName());
@@ -28,7 +27,6 @@ public class UserMapper {
         }
         var entity = new UserEntity();
         entity.setId(dto.getId());
-        entity.setUsername(dto.getUsername());
         entity.setEmail(dto.getEmail());
         entity.setPassword(dto.getPassword());
         entity.setFirstName(dto.getFirstName());

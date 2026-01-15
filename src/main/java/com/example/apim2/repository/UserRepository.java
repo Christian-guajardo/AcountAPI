@@ -1,6 +1,5 @@
 package com.example.apim2.repository;
 
-
 import dto.acountapi.User;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -17,20 +16,19 @@ public class UserRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    // Suppression de la colonne username dans l'INSERT
     private static final String SQL_INSERT_USER =
-            "INSERT INTO users (username, email, password, firstName, lastName, active) " +
-                    "VALUES (:username, :email, :password, :firstName, :lastName, :active)";
+            "INSERT INTO users (email, password, firstName, lastName, active) " +
+                    "VALUES (:email, :password, :firstName, :lastName, :active)";
 
     private static final String SQL_GET_USER_BY_ID =
-            "SELECT id, username, email, firstName, lastName, active " +
+            "SELECT id, email, firstName, lastName, active " +
                     "FROM users WHERE id = :id";
 
-    private static final String SQL_GET_USER_BY_USERNAME =
-            "SELECT id, username, email, firstName, lastName, active " +
-                    "FROM users WHERE username = :username";
-
-    private static final String SQL_GET_PASSWORD_BY_USERNAME =
-            "SELECT password FROM users WHERE username = :username";
+    // Récupération par email (avec password)
+    private static final String SQL_GET_USER_BY_EMAIL =
+            "SELECT id, email, password, firstName, lastName, active " +
+                    "FROM users WHERE email = :email";
 
     private static final String SQL_UPDATE_USER =
             "UPDATE users SET email = :email, firstName = :firstName, lastName = :lastName " +
@@ -41,7 +39,7 @@ public class UserRepository {
 
     public User addUser(User user) {
         Map<String, Object> params = new HashMap<>();
-        params.put("username", user.getUsername());
+        // params.put("username", user.getUsername()); // Supprimé
         params.put("email", user.getEmail());
         params.put("password", user.getPassword());
         params.put("firstName", user.getFirstName());
@@ -59,7 +57,7 @@ public class UserRepository {
         return jdbcTemplate.queryForObject(SQL_GET_USER_BY_ID, params, (rs, rowNum) -> {
             User user = new User();
             user.setId(rs.getLong("id"));
-            user.setUsername(rs.getString("username"));
+
             user.setEmail(rs.getString("email"));
             user.setFirstName(rs.getString("firstName"));
             user.setLastName(rs.getString("lastName"));
@@ -68,27 +66,21 @@ public class UserRepository {
         });
     }
 
-    public User getUserByUsername(String username) {
+    public User getUserByEmail(String email) {
         Map<String, Object> params = new HashMap<>();
-        params.put("username", username);
+        params.put("email", email);
 
-        return jdbcTemplate.queryForObject(SQL_GET_USER_BY_USERNAME, params, (rs, rowNum) -> {
+        return jdbcTemplate.queryForObject(SQL_GET_USER_BY_EMAIL, params, (rs, rowNum) -> {
             User user = new User();
             user.setId(rs.getLong("id"));
-            user.setUsername(rs.getString("username"));
+
             user.setEmail(rs.getString("email"));
+            user.setPassword(rs.getString("password"));
             user.setFirstName(rs.getString("firstName"));
             user.setLastName(rs.getString("lastName"));
             user.setActive(rs.getBoolean("active"));
             return user;
         });
-    }
-
-    public String getPasswordByUsername(String username) {
-        Map<String, Object> params = new HashMap<>();
-        params.put("username", username);
-
-        return jdbcTemplate.queryForObject(SQL_GET_PASSWORD_BY_USERNAME, params, String.class);
     }
 
     public User updateUser(User user) {

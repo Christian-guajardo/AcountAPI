@@ -23,12 +23,9 @@ import javax.validation.Valid;
 /**
  * User
  */
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaJerseyServerCodegen", date = "2025-12-15T14:53:13.150667209Z[Etc/UTC]")public class User  implements Serializable  {
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaJerseyServerCodegen", date = "2026-01-15T13:40:50.601652400+01:00[GMT+01:00]")public class User  implements Serializable  {
   @JsonProperty("id")
   private Long id = null;
-
-  @JsonProperty("username")
-  private String username = null;
 
   @JsonProperty("email")
   private String email = null;
@@ -62,25 +59,6 @@ import javax.validation.Valid;
 
   public void setId(Long id) {
     this.id = id;
-  }
-
-  public User username(String username) {
-    this.username = username;
-    return this;
-  }
-
-  /**
-   * Get username
-   * @return username
-   **/
-  @JsonProperty("username")
-  @Schema(description = "")
-  public String getUsername() {
-    return username;
-  }
-
-  public void setUsername(String username) {
-    this.username = username;
   }
 
   public User email(String email) {
@@ -189,7 +167,6 @@ import javax.validation.Valid;
     }
     User user = (User) o;
     return Objects.equals(this.id, user.id) &&
-        Objects.equals(this.username, user.username) &&
         Objects.equals(this.email, user.email) &&
         Objects.equals(this.password, user.password) &&
         Objects.equals(this.firstName, user.firstName) &&
@@ -199,7 +176,7 @@ import javax.validation.Valid;
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, username, email, password, firstName, lastName, active);
+    return Objects.hash(id, email, password, firstName, lastName, active);
   }
 
 
@@ -209,7 +186,6 @@ import javax.validation.Valid;
     sb.append("class User {\n");
     
     sb.append("    id: ").append(toIndentedString(id)).append("\n");
-    sb.append("    username: ").append(toIndentedString(username)).append("\n");
     sb.append("    email: ").append(toIndentedString(email)).append("\n");
     sb.append("    password: ").append(toIndentedString(password)).append("\n");
     sb.append("    firstName: ").append(toIndentedString(firstName)).append("\n");

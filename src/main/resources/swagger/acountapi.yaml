@@ -28,29 +28,62 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+
   /account/login:
     post:
-      summary: Login user
+      summary: Login user with email and password
       operationId: post-account-login
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/User'
+              $ref: '#/components/schemas/LoginRequest'
       responses:
         '200':
-          description: OK
+          description: OK - Returns JWT Token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/User'
+                $ref: '#/components/schemas/Token'
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+
+
+  /account/validate:
+    post:
+      summary: Validate a JWT token
+      operationId: post-account-validate
+      requestBody:
+        description: The raw JWT token string
+        required: true
+        content:
+          text/plain:
+            schema:
+              type: string
+              example: "eyJhbGciOiJIUzI1Ni..."
+      responses:
+        '200':
+          description: Token is valid
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  valid:
+                    type: boolean
+                    example: true
+        '401':
+          description: Token is invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
   /account/{userId}:
     get:
       summary: Get user by ID
@@ -120,6 +153,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+
 components:
   schemas:
     User:
@@ -129,18 +163,38 @@ components:
         id:
           type: integer
           format: int64
-        username:
-          type: string
         email:
           type: string
+          format: email
         password:
           type: string
+
         firstName:
           type: string
         lastName:
           type: string
         active:
           type: boolean
+
+    LoginRequest:
+      type: object
+      title: LoginRequest
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    Token:
+      type: object
+      title: Token
+      properties:
+        token:
+          type: string
+
     Error:
       type: object
       title: Error
